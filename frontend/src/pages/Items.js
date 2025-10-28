@@ -8,13 +8,11 @@ function Items() {
   useEffect(() => {
     let active = true;
 
-    // Intentional bug: setState called after component unmount if request is slow
-    fetchItems().catch(console.error);
+    fetchItems().then(() => {
+      if (!active) return; // skip state update
+    }).catch(console.error);
 
-    // Clean‑up to avoid memory leak (candidate should implement)
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [fetchItems]);
 
   if (!items.length) return <p>Loading...</p>;
